@@ -451,7 +451,7 @@ class GoogleMCPServer {
               return {
                 content: [
                   {
-                    type: 'text',
+                    type: 'text' as const,
                     text: `Re-authentication failed after ${GoogleMCPServer.MAX_REAUTH_ATTEMPTS} attempts. Please delete token.json manually and restart the server.`,
                   },
                 ],
@@ -477,7 +477,7 @@ class GoogleMCPServer {
               return {
                 content: [
                   {
-                    type: 'text',
+                    type: 'text' as const,
                     text: `Re-authentication failed: ${reauthError.message}`,
                   },
                 ],
@@ -490,7 +490,7 @@ class GoogleMCPServer {
           if (error instanceof McpError) {
             return {
               content: [
-                { type: 'text', text: `Error: ${error.message}` },
+                { type: 'text' as const, text: `Error: ${error.message}` },
               ],
               isError: true,
             };
@@ -501,7 +501,7 @@ class GoogleMCPServer {
           return {
             content: [
               {
-                type: 'text',
+                type: 'text' as const,
                 text: `Error: ${error.message || 'Unknown error'}`,
               },
             ],

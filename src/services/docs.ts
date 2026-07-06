@@ -20,7 +20,7 @@ export interface ToolDefinition {
 // ---------------------------------------------------------------------------
 
 function ok(data: any) {
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
 }
 
 function hexToRgb(hex: string): { red: number; green: number; blue: number } {
@@ -1277,15 +1277,32 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         if (!args.findText) throw new McpError(ErrorCode.InvalidParams, 'findText is required');
         if (args.replaceText === undefined) throw new McpError(ErrorCode.InvalidParams, 'replaceText is required');
 
-        const replaceAllRequest: any = {
-          replaceAllText: {
-            containsText: {
-              text: args.findText,
-              matchCase: args.matchCase ?? false,
+        let replaceAllRequest: any;
+        if (args.useRegex) {
+          replaceAllRequest = {
+            replaceAllText: {
+              containsRegex: {
+                regex: args.findText,
+                matchCase: args.matchCase ?? false,
+              },
+              replaceText: args.replaceText,
             },
-            replaceText: args.replaceText,
-          },
-        };
+          };
+        } else {
+          let searchText = args.findText;
+          if (args.matchEntireWord) {
+            searchText = `\\b${searchText}\\b`;
+          }
+          replaceAllRequest = {
+            replaceAllText: {
+              containsText: {
+                text: searchText,
+                matchCase: args.matchCase ?? false,
+              },
+              replaceText: args.replaceText,
+            },
+          };
+        }
 
         const res = await docs.documents.batchUpdate({
           documentId: args.documentId,

@@ -1379,7 +1379,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       // The Google Forms API does not support creating file upload questions programmatically.
       return {
         content: [{
-          type: 'text',
+          type: 'text' as const,
           text: JSON.stringify({
             success: false,
             message: 'The Google Forms API does not support creating file upload questions programmatically.',

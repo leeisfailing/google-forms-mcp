@@ -13,7 +13,7 @@ export interface ToolDefinition {
 }
 
 function ok(data: any) {
-  return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }] };
 }
 
 export function getTools(): ToolDefinition[] {
@@ -565,10 +565,15 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         if (!args.fileId) throw new McpError(ErrorCode.InvalidParams, 'fileId is required');
         if (args.permanent) {
           await drive.files.delete({ fileId: args.fileId, supportsAllDrives: true });
+          return ok({ success: true, message: 'File permanently deleted', fileId: args.fileId });
         } else {
-          await drive.files.delete({ fileId: args.fileId, supportsAllDrives: true });
+          await drive.files.update({
+            fileId: args.fileId,
+            requestBody: { trashed: true },
+            supportsAllDrives: true,
+          });
+          return ok({ success: true, message: 'File moved to trash', fileId: args.fileId });
         }
-        return ok({ success: true, message: args.permanent ? 'File permanently deleted' : 'File moved to trash', fileId: args.fileId });
       }
 
       case 'copy_drive_file': {

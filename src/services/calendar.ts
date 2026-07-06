@@ -1231,14 +1231,17 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       if (args.scopeValue) scope.value = args.scopeValue;
 
       try {
-        const res = await cal.acl.insert({
+        const insertParams: any = {
           calendarId: id,
           requestBody: {
             scope,
             role: args.role,
           },
-          sendNotifications: args.sendNotifications !== false,
-        });
+        };
+        if (args.sendNotifications !== false) {
+          insertParams.sendNotifications = true;
+        }
+        const res = await cal.acl.insert(insertParams);
 
         return ok(res.data);
       } catch (err: any) {

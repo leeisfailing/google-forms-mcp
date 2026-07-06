@@ -670,7 +670,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       const subject = headers.find((h: any) => h.name === 'Subject')?.value || '';
 
       // Build reply addresses
-      const myEmail = from; // The sender of original is us
+      // Reply to the original sender (from). For replyAll, include all recipients.
       let replyTo: string;
       if (args.replyAll) {
         const allRecipients = [from, to, cc].filter(Boolean).join(', ');

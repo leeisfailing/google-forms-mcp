@@ -1399,8 +1399,8 @@ function buildValidationCriteria(args: any): any {
         NOT_EQUAL: 'NUMBER_NOT_EQ',
         GREATER: 'NUMBER_GREATER',
         LESS: 'NUMBER_LESS',
-        GREATER_EQUAL: 'NUMBER_GREATER_THAN_EQ',
-        LESS_EQUAL: 'NUMBER_LESS_THAN_EQ',
+        GREATER_EQUAL: 'NUMBER_GREATER_EQ',
+        LESS_EQUAL: 'NUMBER_LESS_EQ',
       };
       return {
         condition: {

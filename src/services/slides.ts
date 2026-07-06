@@ -92,6 +92,12 @@ function makeTextContent(text: string, fontSize?: number, bold?: boolean): slide
   if (fontSize) style.fontSize = points(fontSize);
   if (bold !== undefined) style.bold = bold;
   return {
+    textElements: [{
+      textRun: {
+        content: text,
+        style,
+      },
+    }],
     lists: {},
   };
 }
@@ -759,7 +765,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { title: args.title },
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -768,7 +774,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           presentationId: args.presentationId,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -778,7 +784,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           fileId: args.presentationId,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ message: 'Presentation deleted successfully' }) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ message: 'Presentation deleted successfully' }) }],
         };
       }
 
@@ -787,7 +793,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           presentationId: args.presentationId,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data.slides || [], null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data.slides || [], null, 2) }],
         };
       }
 
@@ -806,7 +812,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests: [{ createSlide: request }] } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -818,7 +824,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -830,7 +836,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -862,7 +868,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -875,7 +881,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           throw new McpError(ErrorCode.InvalidParams, `Slide ${args.slideId} not found`);
         }
         return {
-          content: [{ type: 'text', text: JSON.stringify(slide, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(slide, null, 2) }],
         };
       }
 
@@ -974,7 +980,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1036,7 +1042,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1065,7 +1071,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1134,7 +1140,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ elementId: eId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1146,7 +1152,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1164,7 +1170,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ groupId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ groupId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1180,7 +1186,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1246,7 +1252,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1287,7 +1293,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1343,7 +1349,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1370,7 +1376,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify({ tableId: eId, ...response.data }, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify({ tableId: eId, ...response.data }, null, 2) }],
         };
       }
 
@@ -1434,7 +1440,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1488,44 +1494,150 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         // Size is set when the element is created. To change size, delete and recreate.
 
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
       case 'slides_align_elements': {
-        const requests: any[] = args.elementIds.map((elementId: string) => ({
-          updatePageElementTransform: {
-            objectId: elementId,
-            transform: pos(0, 0),
-            applyMode: args.alignment,
-          },
-        }));
+        if (!args.elementIds || args.elementIds.length < 2) {
+          throw new McpError(ErrorCode.InvalidParams, 'At least 2 elementIds are required for alignment');
+        }
+
+        // Fetch the presentation to get current element positions
+        const pres = await slides.presentations.get({
+          presentationId: args.presentationId,
+          fields: 'slides(objectId,pageElements(objectId,transform))',
+        });
+
+        // Find all elements across all slides
+        const elementPositions: Array<{ objectId: string; transform: any }> = [];
+        for (const slide of pres.data.slides || []) {
+          for (const pe of slide.pageElements || []) {
+            if (pe.objectId && args.elementIds.includes(pe.objectId)) {
+              elementPositions.push({ objectId: pe.objectId, transform: pe.transform });
+            }
+          }
+        }
+
+        if (elementPositions.length !== args.elementIds.length) {
+          throw new McpError(ErrorCode.InvalidParams, `Could not find all specified elements in the presentation`);
+        }
+
+        // Calculate alignment reference based on the first element
+        const requests: any[] = [];
+        const alignment = args.alignment;
+
+        // Find the bounding values based on alignment type
+        let refX = 0, refY = 0;
+        if (alignment === 'ALIGN_LEFT') {
+          refX = Math.min(...elementPositions.map(e => e.transform?.translateX || 0));
+        } else if (alignment === 'ALIGN_RIGHT') {
+          refX = Math.max(...elementPositions.map(e => (e.transform?.translateX || 0) + (e.transform?.scaleX || 1)));
+        } else if (alignment === 'ALIGN_TOP') {
+          refY = Math.min(...elementPositions.map(e => e.transform?.translateY || 0));
+        } else if (alignment === 'ALIGN_BOTTOM') {
+          refY = Math.max(...elementPositions.map(e => (e.transform?.translateY || 0) + (e.transform?.scaleY || 1)));
+        } else if (alignment === 'ALIGN_CENTER') {
+          const positions = elementPositions.map(e => e.transform?.translateX || 0);
+          refX = (Math.min(...positions) + Math.max(...positions)) / 2;
+        } else if (alignment === 'ALIGN_MIDDLE') {
+          const positions = elementPositions.map(e => e.transform?.translateY || 0);
+          refY = (Math.min(...positions) + Math.max(...positions)) / 2;
+        }
+
+        for (const el of elementPositions) {
+          const newTransform = { ...el.transform };
+          if (alignment === 'ALIGN_LEFT' || alignment === 'ALIGN_CENTER' || alignment === 'ALIGN_RIGHT') {
+            newTransform.translateX = refX;
+          }
+          if (alignment === 'ALIGN_TOP' || alignment === 'ALIGN_MIDDLE' || alignment === 'ALIGN_BOTTOM') {
+            newTransform.translateY = refY;
+          }
+          requests.push({
+            updatePageElementTransform: {
+              objectId: el.objectId,
+              transform: newTransform,
+              applyMode: 'ABSOLUTE',
+            },
+          });
+        }
 
         const response = await slides.presentations.batchUpdate({
           presentationId: args.presentationId,
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
       case 'slides_distribute_elements': {
+        if (!args.elementIds || args.elementIds.length < 3) {
+          throw new McpError(ErrorCode.InvalidParams, 'At least 3 elementIds are required for distribution');
+        }
+
+        // Fetch element positions
+        const pres = await slides.presentations.get({
+          presentationId: args.presentationId,
+          fields: 'slides(objectId,pageElements(objectId,transform))',
+        });
+
+        const elementPositions: Array<{ objectId: string; translateX: number; translateY: number }> = [];
+        for (const slide of pres.data.slides || []) {
+          for (const pe of slide.pageElements || []) {
+            if (pe.objectId && args.elementIds.includes(pe.objectId)) {
+              elementPositions.push({
+                objectId: pe.objectId,
+                translateX: pe.transform?.translateX || 0,
+                translateY: pe.transform?.translateY || 0,
+              });
+            }
+          }
+        }
+
+        if (elementPositions.length !== args.elementIds.length) {
+          throw new McpError(ErrorCode.InvalidParams, `Could not find all specified elements in the presentation`);
+        }
+
         const distributionMode = args.direction === 'VERTICAL' ? 'DISTRIBUTE_VERTICALLY' : 'DISTRIBUTE_HORIZONTALLY';
-        const requests: any[] = args.elementIds.map((elementId: string) => ({
-          updatePageElementTransform: {
-            objectId: elementId,
-            transform: pos(0, 0),
-            applyMode: distributionMode,
-          },
-        }));
+        const isHorizontal = args.direction !== 'VERTICAL';
+
+        // Sort elements by their current position along the distribution axis
+        elementPositions.sort((a, b) => isHorizontal ? a.translateX - b.translateX : a.translateY - b.translateY);
+
+        const first = elementPositions[0];
+        const last = elementPositions[elementPositions.length - 1];
+        const range = isHorizontal
+          ? (last.translateX - first.translateX)
+          : (last.translateY - first.translateY);
+
+        const step = range / (elementPositions.length - 1);
+        const requests: any[] = [];
+
+        // Keep first and last in place, distribute middle elements evenly
+        for (let i = 1; i < elementPositions.length - 1; i++) {
+          const el = elementPositions[i];
+          const newTransform = { ...el };
+          if (isHorizontal) {
+            newTransform.translateX = first.translateX + step * i;
+          } else {
+            newTransform.translateY = first.translateY + step * i;
+          }
+          requests.push({
+            updatePageElementTransform: {
+              objectId: el.objectId,
+              transform: { ...newTransform, scaleX: 1, scaleY: 1, shearX: 0, shearY: 0, unit: 'EMU' } as any,
+              applyMode: 'ABSOLUTE',
+            },
+          });
+        }
 
         const response = await slides.presentations.batchUpdate({
           presentationId: args.presentationId,
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1558,7 +1670,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests: batchRequests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1579,7 +1691,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests: batchRequests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1635,7 +1747,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1673,7 +1785,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1736,7 +1848,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1762,7 +1874,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         });
         return {
           content: [{
-            type: 'text',
+            type: 'text' as const,
             text: JSON.stringify({
               message: 'Presentation created from template',
               presentationId: newId,
@@ -1786,7 +1898,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1802,7 +1914,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1837,7 +1949,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           fs.writeFileSync(args.downloadPath, Buffer.from(response.data as ArrayBuffer));
           return {
             content: [{
-              type: 'text',
+              type: 'text' as const,
               text: JSON.stringify({
                 message: `Presentation exported successfully`,
                 format: args.format,
@@ -1852,7 +1964,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         const base64 = Buffer.from(response.data as ArrayBuffer).toString('base64');
         return {
           content: [{
-            type: 'text',
+            type: 'text' as const,
             text: JSON.stringify({
               message: `Presentation exported as ${args.format}`,
               format: args.format,
@@ -1930,7 +2042,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
           requestBody: { requests } as any,
         });
         return {
-          content: [{ type: 'text', text: JSON.stringify(response.data, null, 2) }],
+          content: [{ type: 'text' as const, text: JSON.stringify(response.data, null, 2) }],
         };
       }
 
@@ -1967,7 +2079,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
 
         return {
           content: [{
-            type: 'text',
+            type: 'text' as const,
             text: JSON.stringify({
               slideId: args.slideId,
               speakerNotesObjectId: notesProps?.speakerNotesObjectId || null,
