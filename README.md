@@ -232,7 +232,7 @@ google-mcp/
       SKILL.md       # Claude skill with all 330 tools
   CPP/
     installer.cpp    # Windows installer source
-    build.bat        # Build script for installer
+    build.bat        # Build script for installer (auto-detects MSVC compiler)
   build/             # Compiled output
 ```
 

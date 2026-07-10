@@ -115,17 +115,21 @@ function doUpdate() {
       }
     }
 
-    const diff = execSync('git diff HEAD~1 --name-only', { cwd: __dirname, stdio: 'pipe' }).toString();
-    if (diff.includes('package.json') || diff.includes('package-lock.json')) {
-      log('Dependencies changed, running npm install...');
+    // Check if dependencies changed by comparing local commit before pull to new HEAD
+    try {
+      const diff = execSync(`git diff ${local}..HEAD --name-only`, { cwd: __dirname, stdio: 'pipe' }).toString();
+      if (diff.includes('package.json') || diff.includes('package-lock.json')) {
+        log('Dependencies changed, running npm install...');
+        execSync('npm install --silent', { cwd: __dirname, stdio: 'pipe', timeout: 120000 });
+      }
+    } catch {
+      // If diff fails (e.g., local commit no longer exists), run install to be safe
+      log('Could not diff commits, running npm install to be safe...');
       execSync('npm install --silent', { cwd: __dirname, stdio: 'pipe', timeout: 120000 });
     }
 
     log('Rebuilding...');
     execSync('npm run build --silent', { cwd: __dirname, stdio: 'pipe', timeout: 60000 });
-
-    // Copy updated skills to Claude
-    copySkills();
 
     log('Update complete!');
   } catch (err) {
@@ -150,17 +154,19 @@ function startServer() {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-// Always ensure skills are installed on startup
-copySkills();
-
-// Run update check (non-blocking to server startup)
+// Run update check and copy skills
 if (shouldCheck()) {
   recordCheck();
   try {
     doUpdate();
+    // Copy skills after update completes
+    copySkills();
   } catch {
     // Silently fail — server still starts
+    copySkills();
   }
+} else {
+  copySkills();
 }
 
 startServer();
