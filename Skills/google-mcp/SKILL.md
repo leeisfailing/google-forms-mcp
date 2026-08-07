@@ -1,6 +1,6 @@
 ---
 name: google-mcp
-description: "Google Workspace MCP — 330 tools across Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, and Gmail. Auto-activate when user mentions ANY Google service, file, document, spreadsheet, calendar, form, presentation, classroom, meeting, label, email, or message."
+description: "Google Workspace MCP — 411 tools across Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting. Auto-activate when user mentions ANY Google service, file, document, spreadsheet, calendar, form, presentation, classroom, meeting, label, email, message, YouTube, video, channel, or playlist."
 risk: safe
 source: "leeisfailing/google-mcp"
 date_added: "2026-06-29"
@@ -8,7 +8,23 @@ date_added: "2026-06-29"
 
 # Google MCP — Complete Reference
 
-330 tools covering 10 Google Workspace APIs. This is the single source of truth for all available operations.
+411 tools covering 13 Google Workspace APIs. This is the single source of truth for all available operations.
+
+## PROJECT STRUCTURE
+
+- src/services/drive.ts          # Google Drive API tools
+- src/services/calendar.ts       # Google Calendar API tools
+- src/services/docs.ts           # Google Docs API tools
+- src/services/sheets.ts         # Google Sheets API tools
+- src/services/slides.ts         # Google Slides API tools
+- src/services/forms.ts          # Google Forms API tools
+- src/services/classroom.ts      # Google Classroom API tools
+- src/services/meet.ts           # Google Meet API tools
+- src/services/labels.ts         # Drive Labels API tools
+- src/services/gmail.ts          # Gmail API tools
+- src/services/youtube.ts        # YouTube Data API tools
+- src/services/youtubeAnalytics.ts # YouTube Analytics API tools
+- src/services/youtubeReporting.ts # YouTube Reporting API tools
 
 ## AUTO-ACTIVATION TRIGGERS
 
@@ -22,6 +38,7 @@ Activate this skill **immediately** when the user mentions:
 - Meet, conference, video call
 - Label, tag, category
 - Gmail, email, message, inbox, draft, send, reply, forward, filter, vacation, auto-reply
+- YouTube, video, channel, playlist, live, stream, analytics, caption, subtitle, broadcast, subscribe
 - Any tool name starting with: create_, get_, list_, update_, delete_, add_, remove_, share_, export_, import_, search_, copy_, move_, batch_, find_, sort_, merge_, set_
 
 **Do NOT ask which tool to use.** The AI should know the tool from context.
@@ -452,6 +469,97 @@ To verify every tool works correctly, use the comprehensive test prompt in `TEST
 | `set_auto_reply` | Enable/disable vacation responder |
 
 **Gmail queries:** `from:user@example.com`, `subject:hello`, `is:unread`, `after:2026/01/01`, `has:attachment`, `label:important`.
+
+---
+
+### YouTube Data API v3 (20 tools)
+
+| Tool | Description |
+|------|-------------|
+| `youtube_search_videos` | Search videos by query, duration, upload date, type |
+| `youtube_list_videos` | List videos by ID, chart, or myRating |
+| `youtube_get_video` | Get video details (snippet, statistics, contentDetails) |
+| `youtube_update_video` | Update video metadata (title, description, tags) |
+| `youtube_delete_video` | Delete a video |
+| `youtube_list_video_categories` | List video categories by region |
+| `youtube_get_video_category` | Get category details |
+| `youtube_list_channels` | List channels by ID, mine, or forUsername |
+| `youtube_get_channel` | Get channel details (snippet, statistics, contentDetails) |
+| `youtube_update_channel` | Update channel branding settings |
+| `youtube_list_playlists` | List playlists (mine or by channel) |
+| `youtube_get_playlist` | Get playlist details |
+| `youtube_create_playlist` | Create new playlist |
+| `youtube_update_playlist` | Update playlist title/description/privacy |
+| `youtube_delete_playlist` | Delete playlist |
+| `youtube_list_playlist_items` | List items in playlist |
+| `youtube_add_playlist_item` | Add video to playlist |
+| `youtube_remove_playlist_item` | Remove item from playlist |
+| `youtube_list_subscriptions` | List subscriptions (mine) |
+| `youtube_subscribe` | Subscribe to a channel |
+| `youtube_unsubscribe` | Remove subscription |
+| `youtube_get_subscription` | Check if subscribed to channel |
+| `youtube_list_comment_threads` | List comment threads on video |
+| `youtube_insert_comment_thread` | Post comment on video |
+| `youtube_delete_comment_thread` | Delete a comment |
+| `youtube_list_captions` | List captions for a video |
+| `youtube_insert_captions` | Upload captions for a video |
+| `youtube_download_captions` | Download caption track |
+| `youtube_delete_captions` | Delete a caption track |
+| `youtube_list_live_broadcasts` | List live broadcasts |
+| `youtube_insert_live_broadcast` | Create live broadcast |
+| `youtube_update_live_broadcast` | Update broadcast settings |
+| `youtube_transition_live_broadcast` | Transition broadcast status |
+| `youtube_list_live_streams` | List live streams |
+| `youtube_insert_live_stream` | Create live stream |
+| `youtube_update_live_stream` | Update stream settings |
+| `youtube_delete_live_stream` | Delete a live stream |
+| `youtube_list_watermarks` | List watermark images |
+| `youtube_set_watermark` | Set channel watermark image |
+| `youtube_delete_watermark` | Remove watermark |
+
+**Key parameters:** `q` (search query), `part` (comma-separated resource parts), `chart` (mostPopular), `regionCode` (ISO 3166-1 alpha-2), `videoCategoryId` (category filter), `myRating` (like/dislike).
+
+---
+
+### YouTube Analytics API v2 (15 tools)
+
+| Tool | Description |
+|------|-------------|
+| `youtube_analytics_query` | Query channel/video analytics with dimensions, metrics, filters |
+| `youtube_analytics_time_series` | Get time-series data for metrics over date range |
+| `youtube_analytics_top_content` | Get top videos by views, watch time, etc. |
+| `youtube_analytics_top_countries` | Get viewership by country |
+| `youtube_analytics_demographics` | Age and gender demographics |
+| `youtube_analytics_traffic_sources` | Traffic source breakdown |
+| `youtube_analytics_device_types` | Device type analytics |
+| `youtube_analytics_os_stats` | OS-based viewership stats |
+| `youtube_analytics_audience_retention` | Audience retention curves |
+| `youtube_analytics_estimated_revenue` | Revenue estimates (if monetized) |
+| `youtube_analytics_estimated_earnings` | Earnings per day/month |
+| `youtube_analytics_ad_impressions` | Ad impression counts |
+| `youtube_analytics_playback_locations` | Playback location breakdown |
+| `youtube_analytics_subscriber_activity` | New subscribers per period |
+| `youtube_analytics_video_playback_locations` | Per-video playback locations |
+
+**Common metrics:** `views`, `estimatedMinutesWatched`, `averageViewDuration`, `subscribersGained`, `subscribersLost`, `likes`, `dislikes`, `comments`, `shares`.
+**Common dimensions:** `video`, `country`, `day`, `month`, `trafficSource`, `ageGroup`, `gender`.
+
+---
+
+### YouTube Reporting API v1 (8 tools)
+
+| Tool | Description |
+|------|-------------|
+| `youtube_reporting_list_report_types` | List available report types |
+| `youtube_reporting_create_report_job` | Create a report job for daily analytics |
+| `youtube_reporting_list_report_jobs` | List active report jobs |
+| `youtube_reporting_get_report_job` | Get report job details |
+| `youtube_reporting_delete_report_job` | Delete report job |
+| `youtube_reporting_list_reports` | List available reports for a job |
+| `youtube_reporting_download_report` | Download a report (CSV) |
+| `youtube_reporting_report_types` | List all report type IDs and names |
+
+**Report types:** `channel_basic_a2` (daily channel stats), `channel_demographics_a1` (demographics), `video_basic_a2` (per-video stats), `content_owner_basic_a2` (CMS owner stats).
 
 ---
 

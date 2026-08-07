@@ -840,6 +840,208 @@ export function getTools(): ToolDefinition[] {
         required: ['spreadsheetId', 'sheetId', 'columnIndex'],
       },
     },
+
+    // ── Basic CRUD ─────────────────────────────────────────────────────
+    {
+      name: 'create_spreadsheet',
+      description: 'Create a new spreadsheet',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'Spreadsheet title' },
+          folderId: { type: 'string', description: 'Folder ID to create in (optional)' },
+        },
+        required: ['title'],
+      },
+    },
+    {
+      name: 'list_spreadsheets',
+      description: 'List spreadsheets the user has access to',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          maxResults: { type: 'number', description: 'Max results (default 10)' },
+          pageToken: { type: 'string', description: 'Page token for pagination' },
+          query: { type: 'string', description: 'Search query (optional)' },
+        },
+        required: [],
+      },
+    },
+    {
+      name: 'get_spreadsheet',
+      description: 'Get spreadsheet metadata (title, sheets, etc.)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string', description: 'Spreadsheet ID' },
+        },
+        required: ['spreadsheetId'],
+      },
+    },
+    {
+      name: 'delete_spreadsheet',
+      description: 'Delete a spreadsheet',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string', description: 'Spreadsheet ID' },
+        },
+        required: ['spreadsheetId'],
+      },
+    },
+    {
+      name: 'add_sheet',
+      description: 'Add a new sheet to a spreadsheet',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          title: { type: 'string', description: 'Sheet title' },
+          index: { type: 'number', description: 'Sheet index (0-based)' },
+          rowCount: { type: 'number', description: 'Number of rows (default 1000)' },
+          columnCount: { type: 'number', description: 'Number of columns (default 26)' },
+        },
+        required: ['spreadsheetId', 'title'],
+      },
+    },
+    {
+      name: 'delete_sheet',
+      description: 'Delete a sheet from a spreadsheet',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          sheetId: { type: 'number' },
+        },
+        required: ['spreadsheetId', 'sheetId'],
+      },
+    },
+    {
+      name: 'rename_sheet',
+      description: 'Rename a sheet tab',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          sheetId: { type: 'number' },
+          title: { type: 'string', description: 'New sheet title' },
+        },
+        required: ['spreadsheetId', 'sheetId', 'title'],
+      },
+    },
+    {
+      name: 'list_sheets',
+      description: 'List all sheets in a spreadsheet',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+        },
+        required: ['spreadsheetId'],
+      },
+    },
+    {
+      name: 'read_range',
+      description: 'Read data from a range',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range (e.g., "Sheet1!A1:D10")' },
+          valueRenderOption: { type: 'string', enum: ['FORMATTED_VALUE', 'UNFORMATTED_VALUE', 'FORMULA'], description: 'How to render values' },
+        },
+        required: ['spreadsheetId', 'range'],
+      },
+    },
+    {
+      name: 'write_range',
+      description: 'Write data to a range',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range' },
+          values: { type: 'array', items: { type: 'array' }, description: '2D array of values' },
+          valueInputOption: { type: 'string', enum: ['RAW', 'USER_ENTERED'], default: 'USER_ENTERED' },
+        },
+        required: ['spreadsheetId', 'range', 'values'],
+      },
+    },
+    {
+      name: 'append_rows',
+      description: 'Append rows to the end of a range',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range (e.g., "Sheet1!A:D")' },
+          values: { type: 'array', items: { type: 'array' }, description: '2D array of values to append' },
+          valueInputOption: { type: 'string', enum: ['RAW', 'USER_ENTERED'], default: 'USER_ENTERED' },
+        },
+        required: ['spreadsheetId', 'range', 'values'],
+      },
+    },
+    {
+      name: 'clear_range',
+      description: 'Clear data from a range (keeps formatting)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range' },
+        },
+        required: ['spreadsheetId', 'range'],
+      },
+    },
+    {
+      name: 'format_cells',
+      description: 'Apply formatting to cells',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range' },
+          bold: { type: 'boolean' },
+          italic: { type: 'boolean' },
+          fontSize: { type: 'number' },
+          fontFamily: { type: 'string' },
+          foregroundColor: { type: 'string', description: 'Hex color' },
+          backgroundColor: { type: 'string', description: 'Hex color' },
+          horizontalAlignment: { type: 'string', enum: ['LEFT', 'CENTER', 'RIGHT'] },
+          verticalAlignment: { type: 'string', enum: ['TOP', 'MIDDLE', 'BOTTOM'] },
+          wrapStrategy: { type: 'string', enum: ['OVERFLOW', 'WRAP', 'CLIP'] },
+          numberFormat: { type: 'string', description: 'Number format pattern (e.g., "0.00", "yyyy-MM-dd")' },
+        },
+        required: ['spreadsheetId', 'range'],
+      },
+    },
+    {
+      name: 'run_formula',
+      description: 'Set a formula in cells',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          range: { type: 'string', description: 'A1 notation range' },
+          formula: { type: 'string', description: 'Formula (e.g., "=SUM(A1:A10)")' },
+        },
+        required: ['spreadsheetId', 'range', 'formula'],
+      },
+    },
+    {
+      name: 'filter_data',
+      description: 'Create a filter view on data',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          spreadsheetId: { type: 'string' },
+          sheetId: { type: 'number' },
+          range: { type: 'string', description: 'A1 notation range for the filter' },
+          title: { type: 'string', description: 'Filter view title' },
+        },
+        required: ['spreadsheetId', 'sheetId', 'range'],
+      },
+    },
   ];
 }
 
@@ -964,6 +1166,38 @@ export async function executeTool(
       case 'add_slicer':
         return await addSlicer(sheets, args);
 
+      // ── Basic CRUD ─────────────────────────────────────────────────
+      case 'create_spreadsheet':
+        return await createSpreadsheet(sheets, args);
+      case 'list_spreadsheets':
+        return await listSpreadsheets(oauth2Client, args);
+      case 'get_spreadsheet':
+        return await getSpreadsheet(sheets, args);
+      case 'delete_spreadsheet':
+        return await deleteSpreadsheet(oauth2Client, args);
+      case 'add_sheet':
+        return await addSheet(sheets, args);
+      case 'delete_sheet':
+        return await deleteSheet(sheets, args);
+      case 'rename_sheet':
+        return await renameSheet(sheets, args);
+      case 'list_sheets':
+        return await listSheets(sheets, args);
+      case 'read_range':
+        return await readRange(sheets, args);
+      case 'write_range':
+        return await writeRange(sheets, args);
+      case 'append_rows':
+        return await appendRows(sheets, args);
+      case 'clear_range':
+        return await clearRange(sheets, args);
+      case 'format_cells':
+        return await formatCells(sheets, args);
+      case 'run_formula':
+        return await runFormula(sheets, args);
+      case 'filter_data':
+        return await filterData(sheets, args);
+
       default:
         throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
     }
@@ -984,8 +1218,8 @@ async function createChart(sheets: SheetsClient, args: any) {
   const pos = args.position || {};
   const chart: any = {
     spec: {
-      titleText: args.title || '',
-      subtitleText: args.subtitle || '',
+      title: args.title || '',
+      subtitle: args.subtitle || '',
       fontName: args.fontName || 'Arial',
       basicChart: {
         chartType: args.chartType,
@@ -1065,8 +1299,8 @@ async function updateChart(sheets: SheetsClient, args: any) {
 
   if (args.title !== undefined) {
     update.spec = update.spec || { ...currentChart.spec };
-    update.spec.titleText = args.title;
-    updateMask.push('spec.titleText');
+    update.spec.title = args.title;
+    updateMask.push('spec.title');
   }
 
   if (args.legendPosition) {
@@ -1123,7 +1357,7 @@ async function listCharts(sheets: SheetsClient, args: any) {
       charts.push({
         chartId: ch.chartId,
         chartType: (ch as any).spec?.chartType || (ch as any).chartType,
-        title: (ch as any).spec?.titleText || (ch as any).spec?.title,
+        title: (ch as any).spec?.title,
         sheetId: sheet.properties?.sheetId,
         position: ch.position?.overlayPosition,
       });
@@ -1191,10 +1425,10 @@ async function addConditionalFormatRule(sheets: SheetsClient, args: any) {
 
   const range: any = {
     sheetId: args.sheetId,
-    startRowIndex: args.startRow !== undefined ? args.startRow - 1 : 0,
-    endRowIndex: args.endRow ?? undefined,
-    startColumnIndex: args.startColumn !== undefined ? args.startColumn - 1 : 0,
-    endColumnIndex: args.endColumn ?? undefined,
+    startRowIndex: Math.max(0, (args.startRow !== undefined ? args.startRow - 1 : 0)),
+    endRowIndex: args.endRow !== undefined ? args.endRow : undefined,
+    startColumnIndex: Math.max(0, (args.startColumn !== undefined ? args.startColumn - 1 : 0)),
+    endColumnIndex: args.endColumn !== undefined ? args.endColumn : undefined,
   };
 
   let rule: any;
@@ -1212,46 +1446,38 @@ async function addConditionalFormatRule(sheets: SheetsClient, args: any) {
     }
   } else {
     // booleanRule
+    const textFormat: any = {};
+    if (args.bold !== undefined) textFormat.bold = args.bold;
+    if (args.italic !== undefined) textFormat.italic = args.italic;
+    if (args.strikethrough !== undefined) textFormat.strikethrough = args.strikethrough;
+    if (args.foregroundColor) textFormat.foregroundColor = parseColor(args.foregroundColor);
+
+    const format: any = {};
+    if (Object.keys(textFormat).length > 0) format.textFormat = textFormat;
+    if (args.backgroundColor) format.backgroundColor = parseColor(args.backgroundColor);
+
     rule = {
       ranges: [range],
       booleanRule: {
         condition: buildCondition(args),
-        format: {
-          textFormat: {
-            ...(args.bold !== undefined ? { bold: args.bold } : {}),
-            ...(args.italic !== undefined ? { italic: args.italic } : {}),
-            ...(args.strikethrough !== undefined ? { strikethrough: args.strikethrough } : {}),
-            ...(args.foregroundColor ? { foregroundColor: parseColor(args.foregroundColor) } : {}),
-          },
-          ...(args.backgroundColor ? { backgroundColor: parseColor(args.backgroundColor) } : {}),
-        },
+        format,
       },
     };
-  }
-
-  // Get current rules to insert at correct position
-  const ssResp = await sheets.spreadsheets.get({ spreadsheetId: args.spreadsheetId, fields: 'sheets.conditionalFormats' });
-  let currentRules: any[] = [];
-  for (const sheet of ssResp.data.sheets || []) {
-    if (sheet.properties?.sheetId === args.sheetId) {
-      currentRules = sheet.conditionalFormats || [];
-      break;
-    }
   }
 
   await sheets.spreadsheets.batchUpdate({
     spreadsheetId: args.spreadsheetId,
     requestBody: {
       requests: [{
-        updateConditionalFormatRule: {
+        addConditionalFormatRule: {
           rule,
-          index: currentRules.length,
+          index: 0,
         },
       }],
     },
   });
 
-  return ok({ success: true, message: 'Conditional format rule added', ruleIndex: currentRules.length });
+  return ok({ success: true, message: 'Conditional format rule added', ruleIndex: 0 });
 }
 
 async function updateConditionalFormatRule(sheets: SheetsClient, args: any) {
@@ -1358,7 +1584,7 @@ function buildValidationCriteria(args: any): any {
           type: 'ONE_OF_LIST',
           values: vals.map((v: string) => ({ userEnteredValue: v })),
         },
-        showCustomMenu: true,
+        showCustomUi: true,
         strict: args.strict !== false,
       };
     }
@@ -2453,6 +2679,340 @@ async function addSlicer(sheets: SheetsClient, args: any) {
 
   const slicerId = resp.data.replies?.[0]?.addSlicer?.slicer?.slicerId;
   return ok({ success: true, slicerId, message: 'Slicer added' });
+}
+
+// ─── Basic CRUD ────────────────────────────────────────────────────────────
+
+async function createSpreadsheet(sheets: SheetsClient, args: any) {
+  const resource: any = {
+    properties: { title: args.title },
+  };
+  if (args.folderId) {
+    resource.folderId = args.folderId;
+  }
+  const resp = await sheets.spreadsheets.create({ requestBody: resource });
+  return ok({
+    success: true,
+    spreadsheetId: resp.data.spreadsheetId,
+    title: resp.data.properties?.title,
+    url: resp.data.spreadsheetUrl,
+  });
+}
+
+async function listSpreadsheets(auth: any, args: any) {
+  const drive = google.drive({ version: 'v3', auth });
+  const params: any = {
+    q: "mimeType='application/vnd.google-apps.spreadsheet'",
+    fields: 'files(id, name, createdTime, modifiedTime, size)',
+    orderBy: 'modifiedTime desc',
+    pageSize: args.maxResults || 10,
+    includeItemsFromAllDrives: true,
+    supportsAllDrives: true,
+  };
+  if (args.pageToken) params.pageToken = args.pageToken;
+  if (args.query) {
+    params.q = `mimeType='application/vnd.google-apps.spreadsheet' and name contains '${args.query}'`;
+  }
+  const resp = await drive.files.list(params);
+  return ok({
+    files: resp.data.files || [],
+    nextPageToken: resp.data.nextPageToken,
+  });
+}
+
+async function getSpreadsheet(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  const resp = await sheets.spreadsheets.get({
+    spreadsheetId: args.spreadsheetId,
+  });
+  return ok(resp.data);
+}
+
+async function deleteSpreadsheet(auth: any, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  const drive = google.drive({ version: 'v3', auth });
+  await drive.files.delete({
+    fileId: args.spreadsheetId,
+    supportsAllDrives: true,
+  });
+  return ok({ success: true, message: 'Spreadsheet deleted' });
+}
+
+async function addSheet(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.title) throw new McpError(ErrorCode.InvalidParams, 'title is required');
+
+  const addSheetRequest: any = {
+    properties: { title: args.title },
+  };
+  if (args.index !== undefined) addSheetRequest.properties.index = args.index;
+  if (args.rowCount) addSheetRequest.properties.gridProperties = { rowCount: args.rowCount };
+  if (args.columnCount) {
+    addSheetRequest.properties.gridProperties = addSheetRequest.properties.gridProperties || {};
+    addSheetRequest.properties.gridProperties.columnCount = args.columnCount;
+  }
+
+  const resp = await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: { requests: [{ addSheet: addSheetRequest }] },
+  });
+  const sheetId = resp.data.replies?.[0]?.addSheet?.properties?.sheetId;
+  return ok({ success: true, sheetId, title: args.title });
+}
+
+async function deleteSheet(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (args.sheetId === undefined) throw new McpError(ErrorCode.InvalidParams, 'sheetId is required');
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: { requests: [{ deleteSheet: { sheetId: args.sheetId } }] },
+  });
+  return ok({ success: true, message: 'Sheet deleted' });
+}
+
+async function renameSheet(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (args.sheetId === undefined) throw new McpError(ErrorCode.InvalidParams, 'sheetId is required');
+  if (!args.title) throw new McpError(ErrorCode.InvalidParams, 'title is required');
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: {
+      requests: [{
+        updateSheetProperties: {
+          properties: { sheetId: args.sheetId, title: args.title },
+          fields: 'title',
+        },
+      }],
+    },
+  });
+  return ok({ success: true, message: `Sheet renamed to "${args.title}"` });
+}
+
+async function listSheets(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+
+  const resp = await sheets.spreadsheets.get({
+    spreadsheetId: args.spreadsheetId,
+    fields: 'sheets.properties',
+  });
+  const sheetsList = (resp.data.sheets || []).map((s: any) => ({
+    sheetId: s.properties?.sheetId,
+    title: s.properties?.title,
+    index: s.properties?.index,
+    rowCount: s.properties?.gridProperties?.rowCount,
+    columnCount: s.properties?.gridProperties?.columnCount,
+  }));
+  return ok({ sheets: sheetsList });
+}
+
+async function readRange(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+
+  const params: any = {
+    spreadsheetId: args.spreadsheetId,
+    range: args.range,
+  };
+  if (args.valueRenderOption) params.valueRenderOption = args.valueRenderOption;
+
+  const resp = await sheets.spreadsheets.values.get(params);
+  return ok({
+    range: resp.data.range,
+    values: resp.data.values || [],
+  });
+}
+
+async function writeRange(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+  if (!args.values) throw new McpError(ErrorCode.InvalidParams, 'values is required');
+
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: args.spreadsheetId,
+    range: args.range,
+    valueInputOption: args.valueInputOption || 'USER_ENTERED',
+    requestBody: { values: args.values },
+  });
+  return ok({ success: true, message: 'Data written' });
+}
+
+async function appendRows(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+  if (!args.values) throw new McpError(ErrorCode.InvalidParams, 'values is required');
+
+  const resp = await sheets.spreadsheets.values.append({
+    spreadsheetId: args.spreadsheetId,
+    range: args.range,
+    valueInputOption: args.valueInputOption || 'USER_ENTERED',
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: { values: args.values },
+  });
+  return ok({
+    success: true,
+    updatedRows: resp.data.updates?.updatedRows,
+    updatedRange: resp.data.updates?.updatedRange,
+  });
+}
+
+async function clearRange(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+
+  await sheets.spreadsheets.values.clear({
+    spreadsheetId: args.spreadsheetId,
+    range: args.range,
+  });
+  return ok({ success: true, message: 'Range cleared' });
+}
+
+async function formatCells(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+
+  // Parse A1 range to get sheetId
+  const ssResp = await sheets.spreadsheets.get({ spreadsheetId: args.spreadsheetId, fields: 'sheets.properties' });
+  const cleanRange = args.range.replace(/\$/g, '');
+  const a1Match = cleanRange.match(/^([^!]+)!([A-Z]+)(\d+):([A-Z]+)(\d+)$/i);
+  if (!a1Match) throw new McpError(ErrorCode.InvalidParams, 'Invalid range format');
+
+  const sheetName = a1Match[1];
+  const sheet = ssResp.data.sheets?.find((s: any) => s.properties?.title === sheetName);
+  const sheetId = sheet?.properties?.sheetId ?? 0;
+
+  const startCol = colToIndex(a1Match[2]);
+  const startRow = parseInt(a1Match[3]) - 1;
+  const endCol = colToIndex(a1Match[4]);
+  const endRow = parseInt(a1Match[5]);
+
+  const format: any = {};
+  if (args.bold !== undefined || args.italic !== undefined || args.strikethrough !== undefined) {
+    format.textFormat = {};
+    if (args.bold !== undefined) format.textFormat.bold = args.bold;
+    if (args.italic !== undefined) format.textFormat.italic = args.italic;
+    if (args.strikethrough !== undefined) format.textFormat.strikethrough = args.strikethrough;
+    if (args.fontSize) format.textFormat.fontSize = args.fontSize;
+    if (args.fontFamily) format.textFormat.fontFamily = args.fontFamily;
+    if (args.foregroundColor) format.textFormat.foregroundColor = parseColor(args.foregroundColor);
+  }
+  if (args.backgroundColor) format.backgroundColor = parseColor(args.backgroundColor);
+  if (args.horizontalAlignment) format.horizontalAlignment = args.horizontalAlignment;
+  if (args.verticalAlignment) format.verticalAlignment = args.verticalAlignment;
+  if (args.wrapStrategy) format.wrapStrategy = args.wrapStrategy;
+  if (args.numberFormat) {
+    format.numberFormat = {
+      type: 'NUMBER',
+      pattern: args.numberFormat,
+    };
+  }
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: {
+      requests: [{
+        repeatCell: {
+          range: {
+            sheetId,
+            startRowIndex: startRow,
+            endRowIndex: endRow,
+            startColumnIndex: startCol,
+            endColumnIndex: endCol + 1,
+          },
+          cell: { userEnteredFormat: format },
+          fields: Object.keys(format).join(','),
+        },
+      }],
+    },
+  });
+  return ok({ success: true, message: 'Cells formatted' });
+}
+
+async function runFormula(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+  if (!args.formula) throw new McpError(ErrorCode.InvalidParams, 'formula is required');
+
+  // Parse A1 range
+  const ssResp = await sheets.spreadsheets.get({ spreadsheetId: args.spreadsheetId, fields: 'sheets.properties' });
+  const cleanRange = args.range.replace(/\$/g, '');
+  const a1Match = cleanRange.match(/^([^!]+)!([A-Z]+)(\d+):([A-Z]+)(\d+)$/i);
+  if (!a1Match) throw new McpError(ErrorCode.InvalidParams, 'Invalid range format');
+
+  const sheetName = a1Match[1];
+  const sheet = ssResp.data.sheets?.find((s: any) => s.properties?.title === sheetName);
+  const sheetId = sheet?.properties?.sheetId ?? 0;
+
+  const startCol = colToIndex(a1Match[2]);
+  const startRow = parseInt(a1Match[3]) - 1;
+  const endCol = colToIndex(a1Match[4]);
+  const endRow = parseInt(a1Match[5]);
+
+  const data: any[] = [];
+  for (let r = startRow; r < endRow; r++) {
+    const row: any[] = [];
+    for (let c = startCol; c <= endCol; c++) {
+      row.push({ userEnteredValue: { formulaValue: args.formula } });
+    }
+    data.push({ rowDimensionIndex: r, values: row });
+  }
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: {
+      requests: [{
+        updateCells: {
+          start: { sheetId, rowIndex: startRow, columnIndex: startCol },
+          rows: data.map((d: any) => ({
+            values: d.values.map((v: any) => ({ userEnteredValue: v.userEnteredValue })),
+          })),
+          fields: 'userEnteredValue',
+        },
+      }],
+    },
+  });
+  return ok({ success: true, message: 'Formula applied' });
+}
+
+async function filterData(sheets: SheetsClient, args: any) {
+  if (!args.spreadsheetId) throw new McpError(ErrorCode.InvalidParams, 'spreadsheetId is required');
+  if (args.sheetId === undefined) throw new McpError(ErrorCode.InvalidParams, 'sheetId is required');
+  if (!args.range) throw new McpError(ErrorCode.InvalidParams, 'range is required');
+
+  // Parse A1 range
+  const cleanRange = args.range.replace(/\$/g, '');
+  const a1Match = cleanRange.match(/^([^!]+)!([A-Z]+)(\d+):([A-Z]+)(\d+)$/i);
+  let startCol = 0, startRow = 0, endCol = 0, endRow = 0;
+  if (a1Match) {
+    startCol = colToIndex(a1Match[2]);
+    startRow = parseInt(a1Match[3]) - 1;
+    endCol = colToIndex(a1Match[4]);
+    endRow = parseInt(a1Match[5]);
+  }
+
+  const filterId = Date.now();
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: args.spreadsheetId,
+    requestBody: {
+      requests: [{
+        addFilterView: {
+          filter: {
+            filterId,
+            title: args.title || 'Filter',
+            range: {
+              sheetId: args.sheetId,
+              startRowIndex: startRow,
+              endRowIndex: endRow,
+              startColumnIndex: startCol,
+              endColumnIndex: endCol + 1,
+            },
+          } as any,
+        },
+      }],
+    },
+  });
+  return ok({ success: true, filterId, message: 'Filter view created' });
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

@@ -24,6 +24,9 @@ import * as classroomService from './services/classroom.js';
 import * as meetService from './services/meet.js';
 import * as labelsService from './services/labels.js';
 import * as gmailService from './services/gmail.js';
+import * as youtubeService from './services/youtube.js';
+import * as youtubeAnalyticsService from './services/youtubeAnalytics.js';
+import * as youtubeReportingService from './services/youtubeReporting.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -32,48 +35,35 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
-const REDIRECT_URI = 'http://localhost:3000/oauth2callback';
+const REDIRECT_URI = 'http://localhost:3456/oauth2callback';
 
 const SCOPES = [
   // Forms
   'https://www.googleapis.com/auth/forms',
-  'https://www.googleapis.com/auth/forms.body',
-  'https://www.googleapis.com/auth/forms.responses.readonly',
   // Drive
   'https://www.googleapis.com/auth/drive',
-  'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/drive.labels',
-  'https://www.googleapis.com/auth/drive.labels.readonly',
   // Sheets
   'https://www.googleapis.com/auth/spreadsheets',
   // Docs
   'https://www.googleapis.com/auth/documents',
   // Calendar
   'https://www.googleapis.com/auth/calendar',
-  'https://www.googleapis.com/auth/calendar.events',
-  'https://www.googleapis.com/auth/calendar.readonly',
   // Slides
   'https://www.googleapis.com/auth/presentations',
   // Classroom
   'https://www.googleapis.com/auth/classroom.courses',
-  'https://www.googleapis.com/auth/classroom.coursework.students',
-  'https://www.googleapis.com/auth/classroom.coursework.me',
-  'https://www.googleapis.com/auth/classroom.student-submissions.students.readonly',
-  'https://www.googleapis.com/auth/classroom.announcements',
-  'https://www.googleapis.com/auth/classroom.topics',
-  'https://www.googleapis.com/auth/classroom.rosters',
-  'https://www.googleapis.com/auth/classroom.profile.emails',
-  'https://www.googleapis.com/auth/classroom.guardianlinks.students.readonly',
   // Meet
   'https://www.googleapis.com/auth/meetings.space.created',
-  'https://www.googleapis.com/auth/meetings.space.readonly',
   // Gmail
   'https://www.googleapis.com/auth/gmail.readonly',
   'https://www.googleapis.com/auth/gmail.send',
   'https://www.googleapis.com/auth/gmail.modify',
-  'https://www.googleapis.com/auth/gmail.labels',
-  'https://www.googleapis.com/auth/gmail.settings.basic',
-  'https://www.googleapis.com/auth/gmail.settings.sharing',
+  // YouTube
+  'https://www.googleapis.com/auth/youtube',
+  'https://www.googleapis.com/auth/youtube.force-ssl',
+  'https://www.googleapis.com/auth/youtube.upload',
+  'https://www.googleapis.com/auth/yt-analytics.readonly',
+  'https://www.googleapis.com/auth/yt-analytics-monetary.readonly',
 ];
 
 // ---------------------------------------------------------------------------
@@ -258,7 +248,7 @@ async function authenticate(forceReauth = false): Promise<string> {
         server.close();
         reject(e);
       }
-    }).listen(3000, () => {
+    }).listen(3456, () => {
       console.error('Opening browser for authentication...');
       openBrowser(authorizeUrl);
     });
@@ -291,6 +281,9 @@ class GoogleMCPServer {
   private docs: any;
   private slides: any;
   private classroom: any;
+  private youtube: any;
+  private youtubeAnalytics: any;
+  private youtubeReporting: any;
 
   // Service modules for tool dispatch
   private services: ServiceModule[] = [];
@@ -373,6 +366,21 @@ class GoogleMCPServer {
       auth: this.oauth2Client,
     });
 
+    this.youtube = google.youtube({
+      version: 'v3',
+      auth: this.oauth2Client,
+    });
+
+    this.youtubeAnalytics = google.youtubeAnalytics({
+      version: 'v2',
+      auth: this.oauth2Client,
+    });
+
+    this.youtubeReporting = google.youtubereporting({
+      version: 'v1',
+      auth: this.oauth2Client,
+    });
+
     // Register service modules
     this.services = [
       formsService,
@@ -385,6 +393,9 @@ class GoogleMCPServer {
       meetService,
       labelsService,
       gmailService,
+      youtubeService,
+      youtubeAnalyticsService,
+      youtubeReportingService,
     ];
 
     // Build the tool -> service registry

@@ -1,10 +1,10 @@
 # Google MCP Server
 
-A Model Context Protocol (MCP) server for Google Workspace. **330 tools** covering Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Drive Labels, and Gmail — all through a single, secure MCP server.
+A Model Context Protocol (MCP) server for Google Workspace. **411 tools** covering Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Drive Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting — all through a single, secure MCP server.
 
 ## Features
 
-- **330 tools** across 10 Google Workspace APIs
+- **411 tools** across 13 Google Workspace APIs
 - **Automatic OAuth2 re-authentication** — browser opens when tokens expire
 - **Auto-updates** from GitHub on every startup
 - **Claude skill installation** — tools are instantly available in Claude
@@ -25,6 +25,9 @@ A Model Context Protocol (MCP) server for Google Workspace. **330 tools** coveri
 | Google Meet | 12 | Conferences, recordings, transcripts, Calendar integration |
 | Google Drive Labels | 24 | Labels, fields, options, application, revisions, permissions |
 | Gmail | 33 | Messages, drafts, labels, threads, attachments, filters, auto-reply |
+| YouTube Data | 58 | Videos, playlists, comments, search, live streaming, captions |
+| YouTube Analytics | 16 | Channel and video analytics, demographics, traffic |
+| YouTube Reporting | 7 | Automated reporting jobs, report downloads |
 
 ## Prerequisites
 
@@ -78,6 +81,9 @@ npm run build
    - [Google Meet API](https://console.cloud.google.com/apis/library/meet.googleapis.com)
    - [Google Drive Labels API](https://console.cloud.google.com/apis/library/drivelabels.googleapis.com)
    - [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com)
+   - [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+   - [YouTube Analytics API v2](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com)
+   - [YouTube Reporting API v1](https://console.cloud.google.com/apis/library/youtubereporting.googleapis.com)
 4. Go to [Credentials](https://console.cloud.google.com/apis/credentials)
 5. Click "Create Credentials" > "OAuth client ID"
 6. Configure OAuth consent screen if prompted:
@@ -226,17 +232,20 @@ google-mcp/
       meet.ts        # Google Meet API (12 tools)
       labels.ts      # Google Drive Labels API (24 tools)
       gmail.ts       # Gmail API (33 tools)
+      youtube.ts       # YouTube Data API tools
+      youtubeAnalytics.ts # YouTube Analytics API tools
+      youtubeReporting.ts # YouTube Reporting API tools
       api-utils.ts   # API error handling and enablement guidance
   skills/
     google-mcp/
-      SKILL.md       # Claude skill with all 330 tools
+      SKILL.md       # Claude skill with all 411 tools
   CPP/
     installer.cpp    # Windows installer source
     build.bat        # Build script for installer (auto-detects MSVC compiler)
   build/             # Compiled output
 ```
 
-## Available Tools (330)
+## Available Tools (411)
 
 ### Google Drive (33 tools)
 
@@ -635,6 +644,50 @@ google-mcp/
 | `set_auto_reply` | Enable/disable vacation responder |
 
 **Gmail search queries:** Use standard Gmail search syntax: `from:user@example.com`, `subject:hello`, `is:unread`, `after:2026/01/01`, `has:attachment`, `label:important`.
+
+### YouTube Data API v3
+| Tool | Description |
+|------|-------------|
+| youtube_list_videos | List videos with metadata |
+| youtube_get_video | Get detailed video info |
+| youtube_search_videos | Search for videos |
+| youtube_update_video | Update video metadata |
+| youtube_delete_video | Delete a video |
+| youtube_rate_video | Like/dislike a video |
+| youtube_list_playlists | List playlists |
+| youtube_create_playlist | Create a playlist |
+| youtube_add_video_to_playlist | Add video to playlist |
+| youtube_list_channels | List channels |
+| youtube_get_channel | Get channel details |
+| youtube_update_channel | Update channel metadata |
+| youtube_list_comments | List video comments |
+| youtube_insert_comment | Post a comment |
+| youtube_list_subscriptions | List subscriptions |
+| youtube_subscribe | Subscribe to a channel |
+| youtube_list_broadcasts | List live broadcasts |
+| youtube_create_broadcast | Create a live broadcast |
+| youtube_list_streams | List live streams |
+| youtube_list_captions | List video captions |
+| youtube_download_caption | Download caption track |
+
+### YouTube Analytics API v2
+| Tool | Description |
+|------|-------------|
+| youtube_analytics_query_channel_report | Query channel analytics |
+| youtube_analytics_query_video_report | Query video analytics |
+| youtube_analytics_get_demographics | Get age/gender breakdown |
+| youtube_analytics_get_traffic_sources | Get traffic source breakdown |
+| youtube_analytics_get_geography | Get geographic breakdown |
+| youtube_analytics_list_groups | List asset/channel groups |
+
+### YouTube Reporting API v1
+| Tool | Description |
+|------|-------------|
+| youtube_reporting_list_report_types | List available report types |
+| youtube_reporting_list_jobs | List reporting jobs |
+| youtube_reporting_create_job | Create a reporting job |
+| youtube_reporting_delete_job | Delete a reporting job |
+| youtube_reporting_list_reports | List generated reports |
 
 ## Quick Workflows
 

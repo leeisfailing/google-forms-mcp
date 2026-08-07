@@ -1,7 +1,7 @@
 {
   "name": "google-mcp",
   "version": "1.0.0",
-  "description": "MCP server for Google Workspace (330 tools across 10 APIs: Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail)",
+  "description": "MCP server for Google Workspace (411 tools across 13 APIs: Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, YouTube Reporting)",
   "type": "module",
   "main": "build/index.js",
   "scripts": {
