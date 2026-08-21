@@ -739,14 +739,14 @@ async function handleUpdateLabelValuesOnFile(client: RequestAdapter, args: any) 
 
 async function handleListFileLabels(client: RequestAdapter, args: any) {
   const fileId = requireParam(args, 'fileId');
-  const res = await driveGet(client, `/files/${fileId}/labels`);
+  const res = await labelsGet(client, `/files/${fileId}/labels`);
   return ok(res.data);
 }
 
 async function handleGetFileLabel(client: RequestAdapter, args: any) {
   const fileId = requireParam(args, 'fileId');
   const labelId = requireParam(args, 'labelId');
-  const res = await driveGet(client, `/files/${fileId}/labels/${labelId}`);
+  const res = await labelsGet(client, `/files/${fileId}/labels/${labelId}`);
   return ok(res.data);
 }
 

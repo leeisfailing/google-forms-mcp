@@ -1,7 +1,7 @@
 {
   "name": "google-mcp",
   "version": "1.0.0",
-  "description": "MCP server for Google Workspace (411 tools across 13 APIs: Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, YouTube Reporting)",
+  "description": "MCP server for Google Workspace (410 tools across 13 APIs: Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, YouTube Reporting)",
   "type": "module",
   "main": "build/index.js",
   "scripts": {
@@ -11,13 +11,13 @@
     "test-oauth": "tsc && node build/test-oauth.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.6.1",
-    "googleapis": "^173.0.0",
-    "open": "^9.1.0"
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "googleapis": "^175.0.0",
+    "open": "^11.0.1"
   },
   "devDependencies": {
-    "@types/node": "^22.14.1",
-    "typescript": "^5.8.3",
-    "undici-types": "^7.8.0"
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2",
+    "undici-types": "^8.10.0"
   }
 }

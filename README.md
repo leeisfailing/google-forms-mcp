@@ -1,10 +1,10 @@
 # Google MCP Server
 
-A Model Context Protocol (MCP) server for Google Workspace. **411 tools** covering Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Drive Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting — all through a single, secure MCP server.
+A Model Context Protocol (MCP) server for Google Workspace. **410 tools** covering Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Drive Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting — all through a single, secure MCP server.
 
 ## Features
 
-- **411 tools** across 13 Google Workspace APIs
+- **410 tools** across 13 Google Workspace APIs
 - **Automatic OAuth2 re-authentication** — browser opens when tokens expire
 - **Auto-updates** from GitHub on every startup
 - **Claude skill installation** — tools are instantly available in Claude
@@ -238,14 +238,14 @@ google-mcp/
       api-utils.ts   # API error handling and enablement guidance
   skills/
     google-mcp/
-      SKILL.md       # Claude skill with all 411 tools
+      SKILL.md       # Claude skill with all 410 tools
   CPP/
     installer.cpp    # Windows installer source
     build.bat        # Build script for installer (auto-detects MSVC compiler)
   build/             # Compiled output
 ```
 
-## Available Tools (411)
+## Available Tools (410)
 
 ### Google Drive (33 tools)
 

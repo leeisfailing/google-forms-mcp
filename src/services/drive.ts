@@ -3,6 +3,7 @@
 //   - https://www.googleapis.com/auth/drive.file
 
 import { Readable } from 'stream';
+import { randomUUID } from 'node:crypto';
 import { google } from 'googleapis';
 import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 

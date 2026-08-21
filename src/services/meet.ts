@@ -26,10 +26,6 @@ export interface ToolDefinition {
 // ---------------------------------------------------------------------------
 
 const MEET_BASE_URL = 'https://meet.googleapis.com/v2';
-const MEET_SCOPES = [
-  'https://www.googleapis.com/auth/meetings.space.created',
-  'https://www.googleapis.com/auth/meetings.space.readonly',
-];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -63,8 +59,8 @@ async function meetRequest(
     });
     return res.data;
   } catch (err: any) {
-    const status = err.code || err.response?.status || 'unknown';
-    const detail = err.errors?.[0]?.message || err.message || String(err);
+    const status = err.response?.status || err.code || 'unknown';
+    const detail = err.message || String(err);
     fail(`Meet API error (${status}): ${detail}`);
   }
 }
@@ -138,31 +134,40 @@ const tools: ToolDefinition[] = [
   {
     name: 'delete_meeting_space',
     description:
-      'Delete (end) a Google Meet conference. You must be the meeting organizer/host to do this.',
+      'End the active conference for a Google Meet meeting space. You must be the meeting organizer/host to do this.',
     inputSchema: {
       type: 'object',
       properties: {
-        conferenceId: {
+        meetingSpaceId: {
           type: 'string',
-          description: 'The conference ID to delete/end.',
+          description: 'The meeting space ID to end the active conference for.',
         },
       },
-      required: ['conferenceId'],
+      required: ['meetingSpaceId'],
     },
   },
   {
     name: 'get_meeting_participants',
     description:
-      'List participants currently in a Google Meet conference. Note: this endpoint may require beta API access.',
+      'List participants in a Google Meet conference record, e.g. "conferenceRecords/abc". Note: this endpoint may require beta API access.',
     inputSchema: {
       type: 'object',
       properties: {
-        conferenceId: {
+        recordId: {
           type: 'string',
-          description: 'The conference ID to get participants for.',
+          description:
+            'The conference record name, e.g. "conferenceRecords/abcd1234".',
+        },
+        pageSize: {
+          type: 'number',
+          description: 'Maximum number of participants to return (max 250).',
+        },
+        pageToken: {
+          type: 'string',
+          description: 'Page token for pagination from a previous list call.',
         },
       },
-      required: ['conferenceId'],
+      required: ['recordId'],
     },
   },
 

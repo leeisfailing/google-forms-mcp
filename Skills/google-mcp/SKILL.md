@@ -1,6 +1,6 @@
 ---
 name: google-mcp
-description: "Google Workspace MCP — 411 tools across Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting. Auto-activate when user mentions ANY Google service, file, document, spreadsheet, calendar, form, presentation, classroom, meeting, label, email, message, YouTube, video, channel, or playlist."
+description: "Google Workspace MCP — 410 tools across Drive, Calendar, Docs, Sheets, Slides, Forms, Classroom, Meet, Labels, Gmail, YouTube Data, YouTube Analytics, and YouTube Reporting. Auto-activate when user mentions ANY Google service, file, document, spreadsheet, calendar, form, presentation, classroom, meeting, label, email, message, YouTube, video, channel, or playlist."
 risk: safe
 source: "leeisfailing/google-mcp"
 date_added: "2026-06-29"
@@ -8,7 +8,7 @@ date_added: "2026-06-29"
 
 # Google MCP — Complete Reference
 
-411 tools covering 13 Google Workspace APIs. This is the single source of truth for all available operations.
+410 tools covering 13 Google Workspace APIs. This is the single source of truth for all available operations.
 
 ## PROJECT STRUCTURE
 
