@@ -666,6 +666,9 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
 
       case 'list_drive_folder_contents': {
         if (!args.folderId) throw new McpError(ErrorCode.InvalidParams, 'folderId is required');
+        if (!/^[a-zA-Z0-9_-]+$/.test(args.folderId)) {
+          throw new McpError(ErrorCode.InvalidParams, 'folderId contains invalid characters');
+        }
         const q = `'${args.folderId}' in parents and trashed=false`;
         const res = await drive.files.list({
           q,

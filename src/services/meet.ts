@@ -413,11 +413,15 @@ async function deleteMeetingSpace(args: any, oauth2Client: any) {
 }
 
 async function getMeetingParticipants(args: any, oauth2Client: any) {
-  if (!args.conferenceId) fail('conferenceId is required');
+  const recordId = args.recordId || args.conferenceId;
+  if (!recordId) fail('recordId is required');
+  const name = recordId.startsWith('conferenceRecords/')
+    ? recordId
+    : `conferenceRecords/${recordId}`;
   const data = await meetRequest(
     oauth2Client,
     'GET',
-    `/conferences/${encodeURIComponent(args.conferenceId)}/participants`,
+    `/${name}/participants`,
   );
   return ok(data);
 }

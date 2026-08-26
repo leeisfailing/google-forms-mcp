@@ -6,16 +6,27 @@
   "main": "build/index.js",
   "scripts": {
     "build": "tsc",
+    "build:local": "cd local && npm run build",
+    "build:server": "cd server && npm run build",
     "start": "node build/index.js",
+    "start:local": "cd local && node build/index.js",
+    "start:server": "cd server && node build/index.js",
+
     "typecheck": "tsc --noEmit",
-    "test-oauth": "tsc && node build/test-oauth.js"
+    "typecheck:local": "cd local && npm run typecheck",
+    "typecheck:server": "cd server && npm run typecheck",
+    "test-oauth": "tsc && node build/test-oauth.js",
+    "generate-token": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "express": "^5.2.1",
     "googleapis": "^175.0.0",
+    "google-auth-library": "^9.0.0",
     "open": "^11.0.1"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
     "typescript": "^7.0.2",
     "undici-types": "^8.10.0"

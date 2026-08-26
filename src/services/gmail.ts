@@ -52,6 +52,11 @@ function encodeB64Url(str: string): string {
     .replace(/=+$/, '');
 }
 
+// Sanitize MIME header value: strip CR/LF to prevent header injection
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/\r/g, '').replace(/\n/g, '');
+}
+
 // ---------------------------------------------------------------------------
 // Tool definitions
 // ---------------------------------------------------------------------------
@@ -609,13 +614,13 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
         if (!args.subject) throw new McpError(ErrorCode.InvalidParams, 'subject is required');
 
         const headers: string[] = [
-          `To: ${args.to}`,
-          `Subject: ${args.subject}`,
+          `To: ${sanitizeHeaderValue(args.to)}`,
+          `Subject: ${sanitizeHeaderValue(args.subject)}`,
         ];
-        if (args.cc) headers.push(`Cc: ${args.cc}`);
-        if (args.bcc) headers.push(`Bcc: ${args.bcc}`);
-        if (args.inReplyTo) headers.push(`In-Reply-To: ${args.inReplyTo}`);
-        if (args.inReplyTo) headers.push(`References: <${args.inReplyTo}>`);
+        if (args.cc) headers.push(`Cc: ${sanitizeHeaderValue(args.cc)}`);
+        if (args.bcc) headers.push(`Bcc: ${sanitizeHeaderValue(args.bcc)}`);
+        if (args.inReplyTo) headers.push(`In-Reply-To: ${sanitizeHeaderValue(args.inReplyTo)}`);
+        if (args.inReplyTo) headers.push(`References: <${sanitizeHeaderValue(args.inReplyTo)}>`);
 
         const mimeType = args.mimeType || 'text/plain';
         const contentType = mimeType.includes('html') ? 'text/html' : 'text/plain';
@@ -684,8 +689,8 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       const boundary = `boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
       const replySubject = subject.startsWith('Re:') ? subject : `Re: ${subject}`;
-      let mime = `To: ${replyTo}\r\n`;
-      mime += `Subject: ${replySubject}\r\n`;
+      let mime = `To: ${sanitizeHeaderValue(replyTo)}\r\n`;
+      mime += `Subject: ${sanitizeHeaderValue(replySubject)}\r\n`;
       mime += `In-Reply-To: <${args.messageId}>\r\n`;
       mime += `References: <${args.messageId}>\r\n`;
       mime += `MIME-Version: 1.0\r\n`;
@@ -732,8 +737,8 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       const subject = subjectMatch ? `Fwd: ${subjectMatch[1]}` : 'Fwd: (no subject)';
 
       const boundary = `boundary_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      let mime = `To: ${args.to}\r\n`;
-      mime += `Subject: ${subject}\r\n`;
+      let mime = `To: ${sanitizeHeaderValue(args.to)}\r\n`;
+      mime += `Subject: ${sanitizeHeaderValue(subject)}\r\n`;
       mime += `MIME-Version: 1.0\r\n`;
       mime += `Content-Type: multipart/mixed; boundary="${boundary}"\r\n\r\n`;
       if (args.body) {
@@ -935,7 +940,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       const label: any = { name: args.name };
       if (args.color) {
         const h = args.color.replace('#', '');
-        label.color = { textColor: `#${h}`, backgroundColor: `#${h}` };
+        label.color = { textColor: '#ffffff', backgroundColor: `#${h}` };
       }
       if (args.visibility) label.labelListVisibility = args.visibility === 'hide' ? 'labelHide' : 'labelShow';
       const res = await g.users.labels.create({
@@ -951,7 +956,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       if (args.name) update.name = args.name;
       if (args.color) {
         const h = args.color.replace('#', '');
-        update.color = { textColor: `#${h}`, backgroundColor: `#${h}` };
+        update.color = { textColor: '#ffffff', backgroundColor: `#${h}` };
       }
       if (args.visibility) update.labelListVisibility = args.visibility === 'hide' ? 'labelHide' : 'labelShow';
       const res = await g.users.labels.update({

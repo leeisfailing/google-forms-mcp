@@ -1,0 +1,21 @@
+{
+  "name": "google-mcp-local",
+  "version": "1.0.0",
+  "description": "Google MCP Server — Local stdio transport (for Claude Desktop, VS Code, etc.)",
+  "type": "module",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "googleapis": "^175.0.0",
+    "open": "^11.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2"
+  }
+}

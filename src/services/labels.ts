@@ -834,7 +834,7 @@ export function getTools(): ToolDefinition[] {
   return tools;
 }
 
-export async function executeTool(name: string, args: any, oauth2Client: RequestAdapter): Promise<any> {
+export async function executeTool(name: string, args: any, oauth2Client: any): Promise<any> {
   const handler = handlers[name];
   if (!handler) {
     throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);

@@ -5,11 +5,13 @@ A Model Context Protocol (MCP) server for Google Workspace. **410 tools** coveri
 ## Features
 
 - **410 tools** across 13 Google Workspace APIs
+- **Two auth methods** — OAuth2 (browser) or Service Account (no browser)
+- **Two transport modes** — Local stdio or Remote HTTP/SSE
 - **Automatic OAuth2 re-authentication** — browser opens when tokens expire
 - **Auto-updates** from GitHub on every startup
 - **Claude skill installation** — tools are instantly available in Claude
 - Secure credential storage (no secrets in config files)
-- Works with Claude Desktop, OpenCode, Kilo Code, Cline, and Cursor
+- Works with Claude Desktop, OpenCode, Kilo Code, Cline, Cursor, and ChatGPT
 
 ## Supported APIs
 
@@ -18,13 +20,13 @@ A Model Context Protocol (MCP) server for Google Workspace. **410 tools** coveri
 | Google Drive | 33 | Files, folders, permissions, sharing, comments, revisions, shared drives |
 | Google Calendar | 26 | Events, calendars, free/busy, recurring events, ACL, ICS import |
 | Google Docs | 20 | Create, edit, format, tables, images, lists, find/replace, export |
-| Google Sheets | 56 | Cells, formulas, charts, pivot tables, validation, protection, metadata, sparklines, slicers |
+| Google Sheets | 55 | Cells, formulas, charts, pivot tables, validation, protection, metadata, sparklines, slicers |
 | Google Slides | 35 | Presentations, slides, shapes, text, images, alignment, styling |
 | Google Forms | 44 | All question types, quizzes, sections, responses, analytics |
 | Google Classroom | 45 | Courses, assignments, submissions, grades, rosters, guardians |
 | Google Meet | 12 | Conferences, recordings, transcripts, Calendar integration |
 | Google Drive Labels | 24 | Labels, fields, options, application, revisions, permissions |
-| Gmail | 33 | Messages, drafts, labels, threads, attachments, filters, auto-reply |
+| Gmail | 35 | Messages, drafts, labels, threads, attachments, filters, auto-reply |
 | YouTube Data | 58 | Videos, playlists, comments, search, live streaming, captions |
 | YouTube Analytics | 16 | Channel and video analytics, demographics, traffic |
 | YouTube Reporting | 7 | Automated reporting jobs, report downloads |
@@ -32,8 +34,71 @@ A Model Context Protocol (MCP) server for Google Workspace. **410 tools** coveri
 ## Prerequisites
 
 - Node.js 18+ installed
-- Claude Desktop installed (or another MCP-compatible client)
 - A Google account
+
+## Authentication
+
+The server supports **two auth methods** — it auto-detects which to use based on files in the project root:
+
+| Method | Files Required | Browser Needed | Best For |
+|--------|---------------|----------------|----------|
+| **Service Account** | `service-account.json` | No | Servers, headless, CI/CD |
+| **OAuth2** | `key.json` | Yes (first run) | Local development, personal use |
+
+### Option 1: Service Account (No Browser)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a service account (or use existing)
+3. Download the JSON key file
+4. Place it in the project root as `service-account.json` (or `sa.json` / `credentials.json`)
+5. Enable the required APIs (see list below)
+6. Share your Google resources with the service account email
+
+```bash
+# Local mode
+npm run start:local
+
+# Server mode (ChatGPT)
+MCP_AUTH_TOKEN=your_token npm run start:server
+```
+
+**Domain-Wide Delegation** (access any user's data in Google Workspace):
+
+```bash
+# 1. Enable domain-wide delegation in Google Cloud Console
+# 2. Set the impersonated user:
+GOOGLE_IMPERSONATE_USER=you@yourdomain.com npm run start:server
+```
+
+### Option 2: OAuth2 (Browser Consent)
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create OAuth2 credentials (Desktop app type)
+3. Download and rename to `key.json` in the project root
+4. Run the server — browser opens for consent on first run
+5. Refresh token is saved to `token.json` automatically
+
+```bash
+npm run start:local
+```
+
+### Required APIs
+
+Enable these in [Google Cloud Console](https://console.cloud.google.com/apis/dashboard):
+
+- [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)
+- [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com)
+- [Google Docs API](https://console.cloud.google.com/apis/library/docs.googleapis.com)
+- [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com)
+- [Google Slides API](https://console.cloud.google.com/apis/library/slides.googleapis.com)
+- [Google Forms API](https://console.cloud.google.com/apis/library/forms.googleapis.com)
+- [Google Classroom API](https://console.cloud.google.com/apis/library/classroom.googleapis.com)
+- [Google Meet API](https://console.cloud.google.com/apis/library/meet.googleapis.com)
+- [Google Drive Labels API](https://console.cloud.google.com/apis/library/drivelabels.googleapis.com)
+- [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com)
+- [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
+- [YouTube Analytics API v2](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com)
+- [YouTube Reporting API v1](https://console.cloud.google.com/apis/library/youtubereporting.googleapis.com)
 
 ## Quick Setup
 
@@ -41,7 +106,7 @@ A Model Context Protocol (MCP) server for Google Workspace. **410 tools** coveri
 
 **One-click install for Windows.** The installer handles everything automatically:
 
-1. Place `key.json` in the project root (see "Get Google API Credentials" below)
+1. Place `key.json` or `service-account.json` in the project root
 2. Double-click `CPP/installer.exe`
 3. The installer will:
    - Check that Node.js and Claude Desktop are installed
@@ -66,62 +131,31 @@ npm install
 npm run build
 ```
 
-### 2. Get Google API Credentials
+#### 2. Place Credentials
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project (e.g., "Google MCP")
-3. Enable these APIs:
-   - [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com)
-   - [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com)
-   - [Google Docs API](https://console.cloud.google.com/apis/library/docs.googleapis.com)
-   - [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com)
-   - [Google Slides API](https://console.cloud.google.com/apis/library/slides.googleapis.com)
-   - [Google Forms API](https://console.cloud.google.com/apis/library/forms.googleapis.com)
-   - [Google Classroom API](https://console.cloud.google.com/apis/library/classroom.googleapis.com)
-   - [Google Meet API](https://console.cloud.google.com/apis/library/meet.googleapis.com)
-   - [Google Drive Labels API](https://console.cloud.google.com/apis/library/drivelabels.googleapis.com)
-   - [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com)
-   - [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)
-   - [YouTube Analytics API v2](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com)
-   - [YouTube Reporting API v1](https://console.cloud.google.com/apis/library/youtubereporting.googleapis.com)
-4. Go to [Credentials](https://console.cloud.google.com/apis/credentials)
-5. Click "Create Credentials" > "OAuth client ID"
-6. Configure OAuth consent screen if prompted:
-   - Select "External" user type
-   - Fill in app name (e.g., "Google MCP")
-   - Add your email as developer contact
-   - Save and continue through the steps
-7. Select "Desktop app" as application type
-8. Name it and click "Create"
-9. Click the download icon to download `credentials.json`
-
-### 3. Place Credentials
-
-Copy the downloaded JSON file and rename it to `key.json` in the project root:
+Copy your credentials to the project root:
 
 ```
 google-mcp/
-  key.json           <-- rename your downloaded file to this
+  service-account.json   <-- Service Account key (preferred)
+  - OR -
+  key.json               <-- OAuth2 credentials
   src/
   package.json
   ...
 ```
 
-### 4. First Run (One-Time OAuth)
+#### 3. First Run
 
 ```bash
-npm start
+# Local mode (stdio)
+npm run start:local
+
+# Server mode (HTTP/SSE for ChatGPT)
+MCP_AUTH_TOKEN=your_token npm run start:server
 ```
 
-On first run, the server will:
-1. Detect `key.json` and load your client ID/secret
-2. Detect no `token.json` exists
-3. Open your browser for Google OAuth consent
-4. Save the refresh token to `token.json` automatically
-
-After this, `token.json` is saved and you never need to authenticate again. If tokens expire, the server automatically opens the browser for re-authentication.
-
-### 5. Configure Your AI Client
+#### 4. Configure Your AI Client
 
 **No secrets in your config!** The server reads from files automatically.
 
@@ -206,44 +240,136 @@ After this, `token.json` is saved and you never need to authenticate again. If t
 }
 ```
 
-### 6. Restart Your AI Client
+#### 5. Restart Your AI Client
 
 Restart Claude Desktop / OpenCode / Kilo Code / Cline for the MCP to load.
+
+## Remote Access (HTTP/SSE Mode)
+
+The `server/` folder provides **HTTP/SSE transport** for remote connections. This allows AI platforms like **ChatGPT plugins**, **Claude.ai**, and other web-based MCP clients to connect.
+
+### Quick Start
+
+```bash
+# Generate an auth token
+npm run generate-token
+
+# Start the HTTP server
+MCP_AUTH_TOKEN=<your-generated-token> npm run start:server
+```
+
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MCP_AUTH_TOKEN` | *(required)* | Bearer token for authenticating requests |
+| `MCP_PORT` | `3000` | Port to listen on |
+| `MCP_HOST` | `0.0.0.0` | Host to bind to |
+| `GOOGLE_IMPERSONATE_USER` | *(optional)* | User email for domain-wide delegation |
+
+### Connecting from ChatGPT
+
+1. Start the HTTP server (see above)
+2. In ChatGPT, go to **Plugins** → **Develop your own plugin**
+3. Enter the connection details:
+   - **Connection:** Server URL
+   - **Server URL:** `http://your-host:3000/sse`
+   - **Authentication:** Bearer token
+   - Enter your `MCP_AUTH_TOKEN`
+4. ChatGPT will discover all 410 Google Workspace tools
+
+### Connecting from Claude.ai
+
+1. Start the HTTP server with a publicly accessible URL (use a reverse proxy or tunnel)
+2. In Claude.ai, go to **Settings** → **Connectors**
+3. Add a custom connector:
+   - **URL:** `https://your-domain/sse`
+   - **Authentication:** Bearer token
+4. The tools will appear in Claude's tool list
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/sse` | GET | Establish SSE connection (ChatGPT/Claude connect here) |
+| `/messages?sessionId=<id>` | POST | Send JSON-RPC messages to the server |
+| `/health` | GET | Health check (no auth required) |
+| `/info` | GET | Server information and available endpoints |
+
+### Running as a Background Service
+
+```bash
+# Using PM2
+MCP_AUTH_TOKEN=your-secret pm2 start server/build/index.js --name google-mcp
+
+# Using systemd (create /etc/systemd/system/google-mcp.service)
+# See below for service file
+```
+
+### Security Notes
+
+- **Always use HTTPS in production** — put the server behind a reverse proxy (nginx, Caddy) with TLS
+- **Rotate tokens regularly** — generate new ones with `npm run generate-token`
+- **Restrict network access** — bind to `127.0.0.1` and use a firewall
+- **Monitor active sessions** — check `/health` endpoint for connected clients
 
 ## Project Structure
 
 ```
 google-mcp/
-  key.json           # Your Google OAuth client credentials (keep secret)
-  token.json         # Auto-generated refresh token (keep secret)
-  auto-update.js     # Auto-update wrapper for Claude Desktop
-  .gitignore         # Prevents secrets from being committed
-  src/
-    index.ts         # MCP server with modular architecture
-    test-oauth.ts    # OAuth token test utility
+  key.json               # OAuth2 credentials (keep secret)
+  service-account.json   # Service Account key (keep secret)
+  token.json             # Auto-generated refresh token (keep secret)
+  auto-update.js         # Auto-update wrapper for Claude Desktop
+  .gitignore             # Prevents secrets from being committed
+  local/                 # LOCAL MODE — stdio transport
+    src/
+      index.ts           # Entry point (StdioServerTransport)
+    package.json
+    tsconfig.json
+  server/                # SERVER MODE — HTTP/SSE transport
+    src/
+      index.ts           # Entry point (SSEServerTransport + Express)
+    package.json
+    tsconfig.json
+  src/                   # SHARED CODE
+    index.ts             # GoogleMCPServer class + auth utilities
+    auth.ts              # OAuth2 + Service Account auth logic
+    test-oauth.ts        # OAuth token test utility
     services/
-      drive.ts       # Google Drive API (33 tools)
-      calendar.ts    # Google Calendar API (26 tools)
-      docs.ts        # Google Docs API (20 tools)
-      sheets.ts      # Google Sheets API (56 tools)
-      slides.ts      # Google Slides API (35 tools)
-      forms.ts       # Google Forms API (44 tools)
-      classroom.ts   # Google Classroom API (45 tools)
-      meet.ts        # Google Meet API (12 tools)
-      labels.ts      # Google Drive Labels API (24 tools)
-      gmail.ts       # Gmail API (33 tools)
-      youtube.ts       # YouTube Data API tools
+      drive.ts           # Google Drive API (33 tools)
+      calendar.ts        # Google Calendar API (26 tools)
+      docs.ts            # Google Docs API (20 tools)
+      sheets.ts          # Google Sheets API (55 tools)
+      slides.ts          # Google Slides API (35 tools)
+      forms.ts           # Google Forms API (44 tools)
+      classroom.ts       # Google Classroom API (45 tools)
+      meet.ts            # Google Meet API (12 tools)
+      labels.ts          # Google Drive Labels API (24 tools)
+      gmail.ts           # Gmail API (33 tools)
+      youtube.ts         # YouTube Data API tools
       youtubeAnalytics.ts # YouTube Analytics API tools
       youtubeReporting.ts # YouTube Reporting API tools
-      api-utils.ts   # API error handling and enablement guidance
-  skills/
+      api-utils.ts       # API error handling and enablement guidance
+  Skills/
     google-mcp/
-      SKILL.md       # Claude skill with all 410 tools
+      SKILL.md           # Claude skill with all 410 tools
   CPP/
-    installer.cpp    # Windows installer source
-    build.bat        # Build script for installer (auto-detects MSVC compiler)
-  build/             # Compiled output
+    installer.cpp        # Windows installer source
+    build.bat            # Build script for installer
+  build/                 # Compiled output
 ```
+
+### Quick Commands
+
+| Command | Description |
+|---------|-------------|
+| `npm run build` | Build everything (root, local, server) |
+| `npm run build:local` | Build local mode only |
+| `npm run build:server` | Build server mode only |
+| `npm run start:local` | Start in stdio mode (for Claude Desktop, etc.) |
+| `npm run start:server` | Start in HTTP/SSE mode (for ChatGPT) |
+| `npm run typecheck` | Type-check all code |
 
 ## Available Tools (410)
 
@@ -758,15 +884,20 @@ Enable the required API at: `https://console.cloud.google.com/apis/library/{api-
 The installer will guide you through enabling all required APIs.
 
 ### "No key.json found" error
-Place your downloaded Google credentials file as `key.json` in the project root.
+Place your downloaded Google credentials file as `key.json` in the project root, or use a service account (`service-account.json`).
 
 ### "Authentication failed" error
 The server automatically handles re-authentication. If it fails:
 1. Delete `token.json`
-2. Run `npm start` or restart Claude Desktop
+2. Run `npm run start:local` or restart Claude Desktop
 
 ### Token expired / revoked
 The server automatically detects expired tokens and opens the browser for re-authentication. No manual intervention needed.
+
+### Service Account errors
+- Ensure the service account JSON key is valid
+- Enable domain-wide delegation in Google Cloud Console if impersonating users
+- Share your Google resources with the service account email
 
 ## License
 

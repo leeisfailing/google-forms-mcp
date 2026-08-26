@@ -614,6 +614,10 @@ export async function executeTool(
       return ok(await analyticsRequest(oauth2Client, 'GET', '/reports', undefined, params));
     }
     case 'youtube_analytics_query_video_report': {
+      if (!args.videoId) throw new McpError(ErrorCode.InvalidParams, 'videoId is required');
+      if (!/^[a-zA-Z0-9_-]+$/.test(args.videoId)) {
+        throw new McpError(ErrorCode.InvalidParams, 'videoId contains invalid characters');
+      }
       const params: Record<string, string> = {
         ids: args.ids || 'channel==MINE',
         startDate: args.startDate,
@@ -627,6 +631,10 @@ export async function executeTool(
       return ok(await analyticsRequest(oauth2Client, 'GET', '/reports', undefined, params));
     }
     case 'youtube_analytics_query_playlist_report': {
+      if (!args.playlistId) throw new McpError(ErrorCode.InvalidParams, 'playlistId is required');
+      if (!/^[a-zA-Z0-9_-]+$/.test(args.playlistId)) {
+        throw new McpError(ErrorCode.InvalidParams, 'playlistId contains invalid characters');
+      }
       const params: Record<string, string> = {
         ids: args.ids || 'channel==MINE',
         startDate: args.startDate,

@@ -1140,6 +1140,7 @@ export async function executeTool(name: string, args: any, oauth2Client: any): P
       const listRes = await cal.calendarList.list();
       const calendars = listRes.data.items || [];
       const items = calendars.map((c: any) => ({ id: c.id }));
+      if (items.length === 0) items.push({ id: 'primary' });
 
       const res = await cal.freebusy.query({
         requestBody: {

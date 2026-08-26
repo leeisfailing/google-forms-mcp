@@ -8,10 +8,19 @@ import {
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 import { google } from 'googleapis';
-import * as fs from 'fs';
-import * as path from 'path';
-import * as http from 'http';
-import { fileURLToPath } from 'url';
+import { OAuth2Client } from 'google-auth-library';
+
+// Auth utilities
+import {
+  loadCredentials,
+  loadFullTokens,
+  saveTokens,
+  deleteTokens,
+  checkScopesValid,
+  authenticate,
+  authenticateServiceAccount,
+  detectAuthMethod,
+} from './auth.js';
 
 // Service module imports
 import * as formsService from './services/forms.js';
@@ -28,43 +37,17 @@ import * as youtubeService from './services/youtube.js';
 import * as youtubeAnalyticsService from './services/youtubeAnalytics.js';
 import * as youtubeReportingService from './services/youtubeReporting.js';
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const PROJECT_ROOT = path.resolve(__dirname, '..');
-
-const REDIRECT_URI = 'http://localhost:3456/oauth2callback';
-
-const SCOPES = [
-  // Forms
-  'https://www.googleapis.com/auth/forms',
-  // Drive
-  'https://www.googleapis.com/auth/drive',
-  // Sheets
-  'https://www.googleapis.com/auth/spreadsheets',
-  // Docs
-  'https://www.googleapis.com/auth/documents',
-  // Calendar
-  'https://www.googleapis.com/auth/calendar',
-  // Slides
-  'https://www.googleapis.com/auth/presentations',
-  // Classroom
-  'https://www.googleapis.com/auth/classroom.courses',
-  // Meet
-  'https://www.googleapis.com/auth/meetings.space.created',
-  // Gmail
-  'https://www.googleapis.com/auth/gmail.readonly',
-  'https://www.googleapis.com/auth/gmail.send',
-  'https://www.googleapis.com/auth/gmail.modify',
-  // YouTube
-  'https://www.googleapis.com/auth/youtube',
-  'https://www.googleapis.com/auth/youtube.force-ssl',
-  'https://www.googleapis.com/auth/youtube.upload',
-  'https://www.googleapis.com/auth/yt-analytics.readonly',
-  'https://www.googleapis.com/auth/yt-analytics-monetary.readonly',
-];
+// Re-export auth utilities for consumers
+export {
+  loadCredentials,
+  loadFullTokens,
+  saveTokens,
+  deleteTokens,
+  checkScopesValid,
+  authenticate,
+  authenticateServiceAccount,
+  detectAuthMethod,
+};
 
 // ---------------------------------------------------------------------------
 // Service module type
@@ -79,197 +62,13 @@ interface ServiceModule {
 }
 
 // ---------------------------------------------------------------------------
-// Utility functions
-// ---------------------------------------------------------------------------
-
-function loadCredentials(): { clientId: string; clientSecret: string } {
-  const credentialsPath = path.join(PROJECT_ROOT, 'key.json');
-  if (fs.existsSync(credentialsPath)) {
-    try {
-      const credentials = JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
-      const key = credentials.installed || credentials.web;
-      if (key && key.client_id && key.client_secret) {
-        return { clientId: key.client_id, clientSecret: key.client_secret };
-      }
-    } catch (e) {
-      console.error('Failed to parse key.json:', e);
-    }
-  }
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    console.error('No key.json found. Please place one in the project root.');
-    process.exit(1);
-  }
-  return { clientId, clientSecret };
-}
-
-function loadRefreshToken(): string | null {
-  const tokenPath = path.join(PROJECT_ROOT, 'token.json');
-  if (fs.existsSync(tokenPath)) {
-    try {
-      const token = JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
-      if (token.refresh_token) return token.refresh_token;
-    } catch (e) {
-      console.error('Failed to parse token.json:', e);
-    }
-  }
-  return process.env.GOOGLE_REFRESH_TOKEN || null;
-}
-
-function saveTokens(tokens: {
-  refresh_token?: string | null;
-  access_token?: string | null;
-  expiry_date?: number | null;
-  scope?: string | null;
-}) {
-  const tokenPath = path.join(PROJECT_ROOT, 'token.json');
-  const existing = loadFullTokens();
-  const merged = { ...existing, ...tokens };
-  fs.writeFileSync(tokenPath, JSON.stringify(merged, null, 2));
-}
-
-function loadFullTokens(): Record<string, any> {
-  const tokenPath = path.join(PROJECT_ROOT, 'token.json');
-  if (fs.existsSync(tokenPath)) {
-    try {
-      return JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
-    } catch (e) {
-      console.error('Failed to parse token.json:', e);
-    }
-  }
-  return {};
-}
-
-function deleteTokens() {
-  const tokenPath = path.join(PROJECT_ROOT, 'token.json');
-  if (fs.existsSync(tokenPath)) {
-    try {
-      fs.unlinkSync(tokenPath);
-    } catch (e) {
-      console.error('Failed to delete token.json:', e);
-    }
-  }
-}
-
-function checkScopesValid(): boolean {
-  const fullTokens = loadFullTokens();
-  if (!fullTokens.scope) return false;
-  const tokenScopes = fullTokens.scope.split(/\s+/);
-  return SCOPES.every((required) => tokenScopes.includes(required));
-}
-
-async function openBrowser(url: string) {
-  try {
-    const open = (await import('open')).default;
-    await open(url, { wait: false });
-  } catch {
-    console.error(
-      `Could not open browser automatically. Please visit:\n${url}`
-    );
-  }
-}
-
-async function authenticate(forceReauth = false): Promise<string> {
-  const { clientId, clientSecret } = loadCredentials();
-  if (!forceReauth) {
-    const existing = loadRefreshToken();
-    if (existing) return existing;
-  }
-
-  console.error('Starting browser authentication...');
-
-  return new Promise<string>((resolve, reject) => {
-    const oauth2Client = new google.auth.OAuth2(
-      clientId,
-      clientSecret,
-      REDIRECT_URI
-    );
-    const authorizeUrl = oauth2Client.generateAuthUrl({
-      access_type: 'offline',
-      scope: SCOPES,
-      prompt: 'consent',
-    });
-
-    const server = http.createServer(async (req, res) => {
-      try {
-        if (!req.url) throw new Error('No URL in request');
-        const parsedUrl = new URL(
-          req.url,
-          `http://${req.headers.host || 'localhost'}`
-        );
-        const code = parsedUrl.searchParams.get('code');
-
-        if (code) {
-          const { tokens } = await oauth2Client.getToken(code as string);
-          res.writeHead(200, {
-            'Content-Type': 'text/html; charset=utf-8',
-          });
-          res.end(
-            '<html><body><h1>Authentication Successful!</h1><p>You can close this tab and the terminal. The server will work automatically from now on.</p></body></html>'
-          );
-
-          if (tokens.refresh_token) {
-            saveTokens(tokens);
-            console.error('\n=== SUCCESS ===');
-            console.error('Refresh token saved to token.json');
-            console.error(
-              'You can close this terminal. The server will work automatically from now on.'
-            );
-            console.error('================\n');
-            server.close();
-            resolve(tokens.refresh_token);
-          } else {
-            saveTokens(tokens);
-            res.writeHead(200, {
-              'Content-Type': 'text/html; charset=utf-8',
-            });
-            res.end(
-              '<html><body><h1>Partial Success</h1><p>No refresh token received. You may need to re-authorize.</p></body></html>'
-            );
-            server.close();
-            resolve(tokens.access_token || '');
-          }
-        } else {
-          res.writeHead(400, {
-            'Content-Type': 'text/html; charset=utf-8',
-          });
-          res.end(
-            '<html><body><h1>Error: No auth code received</h1></body></html>'
-          );
-        }
-      } catch (e: any) {
-        res.writeHead(500, {
-          'Content-Type': 'text/html; charset=utf-8',
-        });
-        res.end(
-          `<html><body><h1>Error</h1><p>${e.message?.replace(/</g, '&lt;')}</p></body></html>`
-        );
-        server.close();
-        reject(e);
-      }
-    }).listen(3456, () => {
-      console.error('Opening browser for authentication...');
-      openBrowser(authorizeUrl);
-    });
-
-    server.on('error', reject);
-
-    setTimeout(() => {
-      server.close();
-      reject(new Error('Authentication timed out after 5 minutes'));
-    }, 5 * 60 * 1000);
-  });
-}
-
-// ---------------------------------------------------------------------------
 // GoogleMCPServer
 // ---------------------------------------------------------------------------
 
 const { clientId: CLIENT_ID, clientSecret: CLIENT_SECRET } =
   loadCredentials();
 
-class GoogleMCPServer {
+export class GoogleMCPServer {
   private server: Server;
   private oauth2Client: any;
 
@@ -297,8 +96,13 @@ class GoogleMCPServer {
   // Re-auth tracking
   private reauthAttempts = 0;
   private static readonly MAX_REAUTH_ATTEMPTS = 3;
+  private isServiceAccount = false;
 
-  constructor(refreshToken: string) {
+  /**
+   * Create a GoogleMCPServer.
+   * @param authInput - Either a refresh token string OR a pre-configured OAuth2Client
+   */
+  constructor(authInput: string | OAuth2Client) {
     // MCP Server
     this.server = new Server(
       {
@@ -312,23 +116,28 @@ class GoogleMCPServer {
       }
     );
 
-    // OAuth2 client
-    this.oauth2Client = new google.auth.OAuth2(
-      CLIENT_ID,
-      CLIENT_SECRET
-    );
-    this.oauth2Client.setCredentials({
-      refresh_token: refreshToken,
-    });
+    // Auth client setup
+    if (typeof authInput === 'string') {
+      // OAuth2 with refresh token
+      this.oauth2Client = new google.auth.OAuth2(
+        CLIENT_ID,
+        CLIENT_SECRET
+      );
+      this.oauth2Client.setCredentials({
+        refresh_token: authInput,
+      });
 
-    // Persist refreshed tokens
-    this.oauth2Client.on('tokens', (tokens: any) => {
-      try {
-        saveTokens(tokens);
-      } catch (e) {
-        console.error('Failed to save tokens:', e);
-      }
-    });
+      // Persist refreshed tokens
+      this.oauth2Client.on('tokens', (tokens: any) => {
+        saveTokens(tokens).catch((e) => {
+          console.error('Failed to save tokens');
+        });
+      });
+    } else {
+      // Service account or pre-configured client
+      this.oauth2Client = authInput;
+      this.isServiceAccount = true;
+    }
 
     // Initialise all Google API service clients
     this.forms = google.forms({
@@ -450,10 +259,11 @@ class GoogleMCPServer {
             request.params.arguments
           );
         } catch (error: any) {
-          // ----- Re-auth on invalid / expired grant -----
+          // ----- Re-auth on invalid / expired grant (OAuth only) -----
           if (
-            error.message?.includes('invalid_grant') ||
-            error.message?.includes('Token has been expired or revoked')
+            !this.isServiceAccount &&
+            (error.message?.includes('invalid_grant') ||
+             error.message?.includes('Token has been expired or revoked'))
           ) {
             if (
               this.reauthAttempts >=
@@ -485,11 +295,12 @@ class GoogleMCPServer {
                 request.params.arguments
               );
             } catch (reauthError: any) {
+              console.error('Re-authentication error:', reauthError);
               return {
                 content: [
                   {
                     type: 'text' as const,
-                    text: `Re-authentication failed: ${reauthError.message}`,
+                    text: 'Re-authentication failed. Please delete token.json and restart the server.',
                   },
                 ],
                 isError: true,
@@ -560,23 +371,45 @@ class GoogleMCPServer {
     await this.server.connect(transport);
     console.error('Google MCP server running on stdio');
   }
+
+  /**
+   * Get the underlying MCP Server instance for custom transport binding.
+   */
+  getMcpServer(): Server {
+    return this.server;
+  }
+
+  /**
+   * Get the OAuth2 client for token management.
+   */
+  getOAuth2Client(): any {
+    return this.oauth2Client;
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Main
+// Main — auto-detect auth method and start
 // ---------------------------------------------------------------------------
 
 (async () => {
   try {
-    if (!checkScopesValid()) {
-      console.error(
-        'Token scopes are outdated. Starting re-authentication...'
-      );
-      deleteTokens();
+    const method = detectAuthMethod();
+
+    if (method === 'service-account') {
+      // Service account — no browser, no refresh token
+      const authClient = await authenticateServiceAccount();
+      const server = new GoogleMCPServer(authClient);
+      await server.run();
+    } else {
+      // OAuth2 — browser consent flow
+      if (!checkScopesValid()) {
+        console.error('Token scopes are outdated. Starting re-authentication...');
+        deleteTokens();
+      }
+      const token = await authenticate();
+      const server = new GoogleMCPServer(token);
+      await server.run();
     }
-    const token = await authenticate();
-    const server = new GoogleMCPServer(token);
-    await server.run();
   } catch (err) {
     console.error('Authentication failed:', err);
     process.exit(1);
